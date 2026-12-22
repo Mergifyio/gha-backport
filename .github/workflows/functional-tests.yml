@@ -1,0 +1,46 @@
+name: Functional tests
+
+# Opens, merges and backports real pull requests in this repository, between
+# branches made for the run, and closes what it opened. functional-event.yml
+# runs the action on one of them, as a user's workflow does.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  functional-tests:
+    timeout-minutes: 20
+    runs-on: ubuntu-26.04
+    # Holds the test App's private key, for the jobs of main only.
+    environment: functional-tests
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # GitHub starts no workflow for a merge made with GITHUB_TOKEN.
+      - name: Get a token of the test App
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.FUNCTIONAL_TESTS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FUNCTIONAL_TESTS_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Test
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: npm run test:functional
