@@ -1,0 +1,1 @@
+Read the test App's key from the functional-tests environment; a code fence followed by text no longer closes a code block, so a command shown as code never runs.
