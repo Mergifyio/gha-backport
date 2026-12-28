@@ -1,0 +1,85 @@
+name: Mergify Backport
+description: Backport merged pull requests to other branches, from a workflow, a label or a comment
+author: Mergify
+
+branding:
+  icon: git-pull-request
+  color: blue
+
+inputs:
+  token:
+    description: >-
+      Token that pushes the branches and opens the pull requests. With the
+      default one, the backports start no other workflow: use a GitHub App
+      installation token or a personal access token to run your CI on them.
+    default: ${{ github.token }}
+  pull_request:
+    description: Number of the pull request to backport. Defaults to the one of the event.
+    default: ""
+  branches:
+    description: Branches to backport to, separated by spaces or new lines (30 at most).
+    default: ""
+  regexes:
+    description: >-
+      JavaScript regular expressions, one per line (30 at most). The pull
+      request is also backported to the branches whose name they match from its
+      first character. The action fails in a repository with more than 1000
+      branches.
+    default: ""
+  ignore_conflicts:
+    description: >-
+      Whether to open the pull request with the conflict markers in it when a
+      commit does not apply. When `false`, the backport fails instead.
+    default: "true"
+  merge_conflict_style:
+    description: Style of the conflict markers, `merge` or `diff3`.
+    default: merge
+  labels:
+    description: Labels to add to the backports, one per line (30 at most).
+    default: ""
+  label_conflicts:
+    description: Label to add to a backport opened with conflicts.
+    default: conflicts
+  assignees:
+    description: >-
+      Users to assign to the backports, one per line (10 at most). `{{ author }}`
+      is the author of the original pull request, and `{{ merged_by }}` the user
+      who merged it.
+    default: ""
+  title:
+    description: >-
+      Title of the backports. Variables: `{{ title }}`, `{{ number }}`,
+      `{{ author }}`, `{{ base }}` and `{{ destination_branch }}`.
+    default: "{{ title }} (backport #{{ number }})"
+  body:
+    description: >-
+      Body of the backports. Variables: those of `title`, and `{{ body }}`,
+      `{{ cherry_pick_error }}` and `{{ cherry_picked_commits }}`.
+    default: >-
+      {{ body }}<hr>This is an automatic backport of pull request #{{ number }}
+      done by the [Mergify backport action](https://github.com/Mergifyio/gha-backport).
+  report_mode:
+    description: >-
+      Where to report the result of a backport no comment asked for: `check`
+      (the job and its summary), `comment` (also a comment on the original pull
+      request).
+    default: check
+  command:
+    description: >-
+      What a comment line starts with to ask for a backport, one per line.
+      Branches follow, separated by spaces.
+    default: /backport
+
+outputs:
+  conclusion:
+    description: "`success`, `failure`, or `skipped` when there was nothing to do."
+  pull_requests:
+    description: >-
+      JSON array with an object per branch: `branch`, `status` (`created`,
+      `existing`, `not_needed` or `failed`), `number`, `url` and `conflicting`.
+  summary:
+    description: Result of the backports, in Markdown.
+
+runs:
+  using: node24
+  main: src/main.js

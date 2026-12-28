@@ -1,0 +1,20 @@
+extends: .github
+
+queue_rules:
+  - name: default
+    queue_conditions:
+      - base = main
+    merge_method: squash
+    commit_message_format:
+      title: pr-title
+      body: pr-body
+
+merge_protections:
+  - name: 🤖 Continuous Integration
+    if:
+      - base = main
+    success_conditions:
+      - check-success = all-greens
+
+merge_protections_settings:
+  reporting_method: deployments

@@ -1,0 +1,18 @@
+{
+  "name": "gha-backport",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "biome check . && tsc",
+    "test": "node --test 'tests/unit/*.test.js'",
+    "test:functional": "node --test --test-timeout=600000 'tests/functional/*.test.js'"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2"
+  }
+}
