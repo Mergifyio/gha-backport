@@ -1,0 +1,6 @@
+Revision history for #1:
+
+rev 2 (content) 2026-12-23 08:35 UTC — Read the test App's key from the functional-tests environment; a code fence followed by text no longer closes a code block, so a command shown as code never runs.
+rev 1 (initial) 2026-12-23 08:35 UTC
+
+<!-- mergify-revision-data: {"schema_version":1,"pull_number":1,"entries":[{"number":1,"change_type":"initial","old_sha":null,"new_sha":"6d949fc25f83e53649ae51d840aed6857f93e808","timestamp_iso":"2026-12-23T08:35:41Z","reason":"","replay_sha":null,"compare_url":null},{"number":2,"change_type":"content","old_sha":"6d949fc25f83e53649ae51d840aed6857f93e808","new_sha":"afa78ba5d9e80e8f1559b3edb4e7050dee1a143f","timestamp_iso":"2026-12-23T08:35:41Z","reason":"Read the test App's key from the functional-tests environment; a code fence followed by text no longer closes a code block, so a command shown as code never runs.","replay_sha":null,"compare_url":"https://github.com/Mergifyio/gha-backport/compare/6d949fc25f83e53649ae51d840aed6857f93e808...afa78ba5d9e80e8f1559b3edb4e7050dee1a143f"}]} -->
