@@ -1,6 +1,31 @@
 extends: .github
 
+shared:
+  # The functional tests' App opens and merges its own pull requests there.
+  not_a_functional_test: &NotAFunctionalTest
+    - -base ~= ^functional/
+  needs_review_cond: &NeedsReviewCond
+    - and:
+        - -author = dependabot[bot]
+        - -author = renovate[bot]
+    # What runs with the functional tests App's key.
+    - files ~= ^\.github/workflows/functional-
+    - files ~= ^(src|tests/functional)/
+    - files = action.yml
+
+merge_queue:
+  max_parallel_checks: 5
+
 queue_rules:
+  - name: automated updates
+    queue_conditions:
+      - base = main
+      - or:
+          - author = renovate[bot]
+          - author = dependabot[bot]
+    merge_method: fast-forward
+    batch_size: 7
+    batch_max_wait_time: 5min
   - name: default
     queue_conditions:
       - base = main
@@ -8,13 +33,24 @@ queue_rules:
     commit_message_format:
       title: pr-title
       body: pr-body
+      trailers:
+        - approved-by
 
 merge_protections:
   - name: 🤖 Continuous Integration
-    if:
-      - base = main
+    if: *NotAFunctionalTest
     success_conditions:
       - check-success = all-greens
 
+  - name: 👀 Review Requirements
+    # In `if`, read off each pull request: a success condition reads `files` across a whole batch.
+    if:
+      - and: *NotAFunctionalTest
+      - or: *NeedsReviewCond
+    success_conditions:
+      # `#approved-reviews-by` would count a bot's approval too.
+      - approved-reviews-by = @devs
+
 merge_protections_settings:
   reporting_method: deployments
+  auto_merge_conditions: true
