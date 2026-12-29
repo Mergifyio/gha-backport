@@ -144,6 +144,25 @@ describe("backports", { concurrency: true }, () => {
     );
   });
 
+  scenario("answers the comment that asks for a backport", "comment", async (sandbox) => {
+    await sandbox.setUp();
+    const pull = await sandbox.merge(await sandbox.openPull([{ "new.txt": "new" }]));
+
+    const { comment, result } = await sandbox.runComment(pull, `/backport ${sandbox.stable}`);
+
+    assert.equal(result.conclusion, "success", result.summary);
+    assert.equal(result.pullRequests[0].status, "created");
+    const backport = await sandbox.github.getPull(result.pullRequests[0].number);
+    assert.equal(backport.base.ref, sandbox.stable);
+    assert.equal(await readFile(sandbox, backport, "new.txt"), "new");
+    const comments = await sandbox.github.listComments(pull.number);
+    assert.equal(comments.find(({ id }) => id === comment.id)?.reactions.eyes, 1);
+    const answers = comments.filter(({ body }) => body.includes(`answer to ${comment.id} `));
+    assert.equal(answers.length, 1);
+    assert.match(answers[0].body, /^#### Backports have been created$/m);
+    assert.ok(answers[0].body.includes(backport.html_url), answers[0].body);
+  });
+
   // `functional-event.yml` runs the action here, on GitHub's own event.
   scenario("runs by itself when a pull request is merged", "direct", async (sandbox) => {
     await sandbox.setUp();
