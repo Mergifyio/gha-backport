@@ -1,1 +1,6 @@
-Answer the review: say the approval is on github.com only, and that GitHub Enterprise Server starts no CI with the default token.
+Revision history for #90:
+
+rev 2 (content) 2026-12-30 18:48 UTC — Answer the review: say the approval is on github.com only, and that GitHub Enterprise Server starts no CI with the default token.
+rev 1 (initial) 2026-12-30 18:48 UTC
+
+<!-- mergify-revision-data: {"schema_version":1,"pull_number":90,"entries":[{"number":1,"change_type":"initial","old_sha":null,"new_sha":"415c67df9ee75f648ba8a8e5faa5b70a587504fa","timestamp_iso":"2026-12-30T18:48:56Z","reason":"","replay_sha":null,"compare_url":null},{"number":2,"change_type":"content","old_sha":"415c67df9ee75f648ba8a8e5faa5b70a587504fa","new_sha":"439f8ff3d68609b8cbd399719991ced30212d5a8","timestamp_iso":"2026-12-30T18:48:56Z","reason":"Answer the review: say the approval is on github.com only, and that GitHub Enterprise Server starts no CI with the default token.","replay_sha":null,"compare_url":"https://github.com/Mergifyio/gha-backport/compare/415c67df9ee75f648ba8a8e5faa5b70a587504fa...439f8ff3d68609b8cbd399719991ced30212d5a8"}]} -->
