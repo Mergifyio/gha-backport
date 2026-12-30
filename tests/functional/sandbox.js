@@ -130,23 +130,53 @@ export class Sandbox {
   }
 
   /**
-   * Run the action as the runner does.
+   * Run the action on the merge of a pull request.
    *
    * @param {any} pull
    * @param {Record<string, string>} inputs
    */
-  async runAction(pull, inputs) {
+  runAction(pull, inputs) {
+    return this.#run("pull_request_target", { action: "closed", pull_request: pull }, inputs);
+  }
+
+  /**
+   * Comment on a pull request, and run the action on that comment as if someone
+   * who may push had written it: in CI an app writes it, and the action obeys none.
+   *
+   * @param {any} pull
+   * @param {string} body
+   */
+  async runComment(pull, body) {
+    const collaborators = await this.github.list("/collaborators?permission=push");
+    const user = collaborators.find((collaborator) => collaborator.type === "User");
+    if (!user) {
+      throw new Error("Nobody may push to the repository.");
+    }
+    const comment = await this.github.createComment(pull.number, body);
+    const issue = { number: pull.number, pull_request: {} };
+    const event = { action: "created", comment: { ...comment, user }, issue };
+    return { comment, result: await this.#run("issue_comment", event, {}) };
+  }
+
+  /**
+   * Run the action as the runner does.
+   *
+   * @param {string} eventName
+   * @param {object} payload
+   * @param {Record<string, string>} inputs
+   */
+  async #run(eventName, payload, inputs) {
     const directory = await mkdtemp(join(tmpdir(), "functional-"));
     try {
       const event = join(directory, "event.json");
       const output = join(directory, "output");
-      await writeFile(event, JSON.stringify({ action: "closed", pull_request: pull }));
+      await writeFile(event, JSON.stringify(payload));
       await writeFile(output, "");
       const { INPUT_TOKEN: _, ...inherited } = process.env;
       /** @type {NodeJS.ProcessEnv} */
       const env = {
         ...inherited,
-        GITHUB_EVENT_NAME: "pull_request_target",
+        GITHUB_EVENT_NAME: eventName,
         GITHUB_EVENT_PATH: event,
         GITHUB_OUTPUT: output,
         GITHUB_REPOSITORY: this.repository,
