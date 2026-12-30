@@ -10,8 +10,10 @@ inputs:
   token:
     description: >-
       Token that pushes the branches and opens the pull requests. With the
-      default one, the backports start no other workflow: use a GitHub App
-      installation token or a personal access token to run your CI on them.
+      default one, your CI waits for someone to approve its runs on each
+      backport on github.com, and does not start on GitHub Enterprise Server:
+      use a GitHub App installation token or a personal access token to run it
+      without approval.
     default: ${{ github.token }}
   pull_request:
     description: Number of the pull request to backport. Defaults to the one of the event.
