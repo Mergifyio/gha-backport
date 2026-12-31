@@ -48,12 +48,13 @@ jobs:
 Then give it the right to open pull requests, one of two ways:
 
 - **With the default token**: turn on "Allow GitHub Actions to create and approve
-  pull requests" in the repository's settings, under Actions > General. GitHub
-  starts no workflow for what this token does, so your CI does not run on the
-  backports until someone pushes to them, or closes and reopens them.
+  pull requests" in the repository's settings, under Actions > General. On
+  github.com, your CI then waits on each backport until someone with write access
+  selects "Approve workflows to run". On GitHub Enterprise Server, this token
+  starts no CI at all.
 - **With a GitHub App token** or a personal access token: your CI runs on the
-  backports. The App needs the **Contents** and **Pull requests** write
-  permissions, and **Workflows** to backport changes to workflow files.
+  backports without approval. The App needs the **Contents** and **Pull requests**
+  write permissions, and **Workflows** to backport changes to workflow files.
 
   ```yaml
       - uses: actions/create-github-app-token@v3
