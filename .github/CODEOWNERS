@@ -1,0 +1,10 @@
+# Asks for the review that "Review Requirements" in .mergify.yml waits for.
+* @Mergifyio/devs
+
+# No owner: Renovate updates these, and a requested review would hold its merge.
+/.github/workflows/
+/package.json
+/package-lock.json
+/renovate.json
+
+/.github/workflows/functional-* @Mergifyio/devs
